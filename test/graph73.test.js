@@ -115,3 +115,17 @@ test('malformed files are isolated, imports remain virtual, and file input is va
   for (const item of [null, { path: '../x.py', text: 'x' }, { path: 'x.js', text: [] }])
     assert.throws(() => buildCodeGraph([item]), { code: 'GRAPH' })
 })
+
+test('deep expression nesting becomes a bounded fault instead of a stack overflow', () => {
+  const files = [{ path: 'deep.ts', text: 'export const x = ' + 'a.'.repeat(5000) + 'b' }]
+  assert.throws(() => buildCodeGraph(files), { code: 'LIMIT' })
+})
+
+test('repeated Python imports keep the shared package binding', () => {
+  const g = buildCodeGraph([
+    { path: 'pkg/mod1.py', text: 'def a():\n    return 1\n' },
+    { path: 'pkg/mod2.py', text: 'def b():\n    return 2\n' },
+    { path: 'use.py', text: 'import pkg.mod1\nimport pkg.mod2\n\ndef f():\n    return pkg.mod1.a()\n' },
+  ])
+  assert.ok(g.edges.some((e) => e.kind === 'call' && e.from === 'use.py#f' && e.to === 'pkg/mod1.py#a'))
+})

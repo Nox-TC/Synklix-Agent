@@ -6,6 +6,7 @@ import test from 'node:test'
 import { lineMap, render } from '../src/compiler74/transport.js'
 import { createFastIndex } from '../src/index75/index.js'
 import { createWorkspace } from '../src/workspace76/index.js'
+import { createGuardedSelector } from '../src/session76/guard.js'
 
 function fixture(t, options = {}) {
   const tmp = mkdtempSync(join(tmpdir(), 'workspace76-'))
@@ -177,6 +178,7 @@ test('invented source or unsupported formatting never advances context', (t) => 
   const a = workspace.agent()
   const selector = (files, graph) => ({ ...declaration(files, graph), text: 'Host selector test' })
   const view = a.select(request, selector)
+  assert.deepEqual(view.spans, [])
   a.acknowledge(view.deliveryId)
   assert.equal(a.select({ ...request, base: view.deliveryId }, selector).cacheHit, false)
   const repeat = a.follow({ base: view.deliveryId, path: 'billing.js', start: 2, end: 4 })
@@ -198,4 +200,27 @@ test('prediction warms related line tables for both agents, while response conte
   assert.equal(read.sourceReads, 0)
   workspace.close()
   assert.throws(() => b.acknowledge(read.deliveryId), { code: 'CLOSED' })
+})
+
+test('source order is preserved in spans, cache and acknowledged deltas', (t) => {
+  const { workspace, repository } = fixture(t)
+  mkdirSync(join(repository.root, 'docs'))
+  writeFileSync(join(repository.root, 'docs', 'guide.md'), 'alpha line\nbeta line\n')
+  writeFileSync(join(repository.root, 'docs.md'), 'gamma line\ndelta line\n')
+  const select = createGuardedSelector()
+  const a = workspace.agent()
+  const first = a.select({ query: 'Show all files' }, select)
+  assert.deepEqual(
+    [...first.text.matchAll(/^\[([^\]]+)\]/gm)].map((m) => m[1]),
+    first.spans.map((s) => s.path),
+  )
+  a.acknowledge(first.deliveryId)
+  const second = a.select({ query: 'Show all files', base: first.deliveryId }, select)
+  assert.equal(second.transport, 'append')
+  assert.equal(second.tokens, 0)
+  const all = a.follow({ base: first.deliveryId, all: true })
+  assert.equal(all.transport, 'append')
+  assert.equal(all.tokens, 0)
+  assert.equal(all.complete, true)
+  assert.deepEqual(all.spans, [])
 })

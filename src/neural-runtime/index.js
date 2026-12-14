@@ -184,6 +184,11 @@ export function createNeuralRuntime({ directory, workers = 2 } = {}) {
     pinName(name)
     const prev = progress.get(name) ?? { params: structuredClone(params), data: [] }
     check(equal(prev.params, params), 'CONFLICT', 'Changed skill signature')
+    check(
+      row && Array.isArray(row.args) && row.args.every(Number.isFinite) && Number.isFinite(row.expect),
+      'TYPE',
+      'Numerical examples required',
+    )
     const data = [...prev.data, structuredClone(row)]
     validateExamples(data, params.length)
     check(

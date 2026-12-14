@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { resolve } from 'node:path'
 import { check } from '../core.js'
-import { freshLines, lineMap, mergeSpans, render } from '../compiler74/transport.js'
+import { freshLines, lineMap, mergeOrderedSpans, mergeSpans, render } from '../compiler74/transport.js'
 import { buildCodeGraph } from '../graph73/index.js'
 import { inspect, unchanged } from '../index75/guard.js'
 import { openStore } from '../index75/store.js'
@@ -223,7 +223,7 @@ export function createWorkspace({
     const map = spanMap(source, spans)
     if (!spans.length) return []
     const exact = render(map, spans)
-    if (view.text === exact) return mergeSpans(spans)
+    if (view.text === exact) return mergeOrderedSpans(spans)
     const withCounts = spans
       .map(({ path, start, end }) => {
         const { text, starts } = map.get(path)
@@ -241,7 +241,7 @@ export function createWorkspace({
         )
       })
       .join('\n')
-    if (view.text === withCounts) return mergeSpans(spans)
+    if (view.text === withCounts) return mergeOrderedSpans(spans)
     if (
       view.mode === 'full' &&
       spans.every(({ path, start, end }) => start === 1 && end === map.get(path).starts.length)
@@ -250,7 +250,7 @@ export function createWorkspace({
         .map(({ path }) => source.byPath.get(path))
         .map(({ path, text }) => '[' + path + ']\n' + text)
         .join('\n')
-      if (view.text === full) return mergeSpans(spans)
+      if (view.text === full) return mergeOrderedSpans(spans)
     }
     return []
   }
@@ -426,6 +426,8 @@ export function createWorkspace({
           )
         view = { ...view, tokens }
         spans = verifiedSpans(source, view)
+        // Publish only the spans reconstructed from source, never the selector's claim.
+        view = { ...view, spans: structuredClone(spans) }
         if (cache && spans.length && view.status !== 'escalate' && view.mode !== 'escalate') {
           const value = { view: structuredClone(view), spans }
           boundedSet(selectionCache, exactKey, value, 64)

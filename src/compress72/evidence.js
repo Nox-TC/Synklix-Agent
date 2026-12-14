@@ -1,7 +1,7 @@
 // Offsets refer to the unchanged source. Newline terminators stay in expand().
 export function lineStarts(text) {
   const starts = text.length ? [0] : []
-  for (const match of text.matchAll(/\r\n|\r|\n/g)) {
+  for (const match of text.matchAll(/\r\n|[\r\n\u2028\u2029]/g)) {
     const next = match.index + match[0].length
     if (next < text.length) starts.push(next)
   }

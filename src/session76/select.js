@@ -5,7 +5,7 @@ import { fullContext } from '../select73/index.js'
 import { createOptimizer } from '../optimizer74/index.js'
 import { interpretQuery, dependencyView } from '../query75/index.js'
 import { pieces } from '../query75/interpret.js'
-import { lineMap, mergeSpans, render } from '../compiler74/transport.js'
+import { lineMap, mergeOrderedSpans, render } from '../compiler74/transport.js'
 import { createPolicy } from '../session75/select.js'
 import { predictContext76 } from '../model76/index.js'
 
@@ -153,7 +153,7 @@ export function createSelector76({ encoding = 'o200k_base', hardMaxTokens = 3276
         !spans.some((s) => s.path === anchor.path && s.start <= anchor.line && s.end >= anchor.line)
       )
         return
-      const merged = mergeSpans(spans)
+      const merged = mergeOrderedSpans(spans)
       text ??= render(map, merged)
       if (choices.some((c) => c.text === text)) return
       const tokens = strategy === 'full' ? total : count(text)

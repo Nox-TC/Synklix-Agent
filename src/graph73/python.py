@@ -14,6 +14,12 @@ class Namespace:
     def __init__(self, path):
         self.path = path
 
+    def __eq__(self, other):
+        return isinstance(other, Namespace) and self.path == other.path
+
+    def __hash__(self):
+        return hash(self.path)
+
 
 class Scope:
     def __init__(self, path, outer=None, name=None, kind='module', node=None):
@@ -31,7 +37,12 @@ class Scope:
             outer.bind(name, self)
 
     def bind(self, name, value):
-        self.bindings[name] = None if name in self.bindings else value
+        if name in self.bindings:
+            if self.bindings[name] == value:
+                return
+            self.bindings[name] = None
+        else:
+            self.bindings[name] = value
 
     def lookup(self, name):
         scope = self

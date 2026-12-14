@@ -15,7 +15,7 @@ function sources(files) {
       'SOURCE', 'Expected unique file paths and well-formed source text')
     bytes += Buffer.byteLength(text)
     check(bytes <= 2097152, 'LIMIT', 'Source exceeds 2 MiB')
-    const starts = lineStarts(text.replace(/[\u2028\u2029]/g, '\n'))
+    const starts = lineStarts(text)
     if (!starts.length) starts.push(0)
     lines += starts.length
     check(lines <= 150000, 'LIMIT', 'Too many source lines')
@@ -80,7 +80,7 @@ function dependencies(files, graph, byId, roots, strategy) {
     seen.add(s.id)
     around.push({ file, n, symbol: s.kind === 'module' ? undefined : s, caller: caller && !out })
   }
-  return around.sort((a, b) => Number(a.caller) - Number(b.caller))
+  return around.sort((a, b) => Number(b.caller) - Number(a.caller))
 }
 
 function windows(hits, radius, byId) {

@@ -302,3 +302,30 @@ finally:
   assert.equal(await readFile(extra, 'utf8'), edit.before)
   assert.deepEqual((await readdir(join(root, 'src'))).sort(), ['main.js', 'other.js'])
 })
+
+test('an unrelated non-UTF-8 filename does not block an edit', async (t) => {
+  const { root } = await fixture(t)
+  await writeFile(Buffer.concat([Buffer.from(root + '/bad'), Buffer.from([0xff]), Buffer.from('.txt')]), 'x')
+  let called = false
+  const result = await verifiedChange({
+    root,
+    edits: [edit],
+    async verify() {
+      called = true
+      return { passed: true }
+    },
+  })
+  assert.equal(result.status, 'applied')
+  assert.equal(called, true)
+  assert.equal(await readFile(join(root, edit.path), 'utf8'), edit.after)
+})
+
+test('a signed recorder journal containing signed zero reads back', async (t) => {
+  const { temp } = await fixture(t)
+  const directory = join(temp, 'log-negzero')
+  const recorder = createFlightRecorder({ directory })
+  recorder.record({ op: 'focus', status: 'completed', after: -0 }, { op: 'focus', query: 'q' }, { text: 't' })
+  recorder.close()
+  const report = inspectFlight(directory, recorder.session)
+  assert.equal(report.events, 1)
+})

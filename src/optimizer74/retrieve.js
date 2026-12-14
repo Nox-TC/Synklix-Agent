@@ -9,7 +9,7 @@ export function index(files, graph) {
     byPath = new Map(),
     byId = new Map()
   for (const { path, text } of files) {
-    const starts = lineStarts(text.replace(/[\u2028\u2029]/g, '\n'))
+    const starts = lineStarts(text)
     if (!starts.length) starts.push(0)
     const lines = starts.map((start, i) => text.slice(start, starts[i + 1]).trimEnd())
     sources.set(path, { path, text, starts, lines, index: sources.size })
