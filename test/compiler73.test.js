@@ -156,3 +156,13 @@ test('agent MCP scopes graph reads and rejects observation in read-only mode', (
   assert.equal(JSON.parse(result[1].content[0].text).matched, 1)
   assert(result[2].isError)
 })
+
+test('inspection results cannot mutate the session graph', (t) => {
+  const c = createContextCompiler({ files: files() })
+  t.after(() => c.close())
+  const hit = c.inspect({ name: 'checkout' }).symbols[0]
+  const start = hit.start
+  hit.start = 999
+  assert.equal(c.graph().symbols.find((s) => s.id === hit.id).start, start)
+  assert.doesNotThrow(() => c.compile({ query }))
+})

@@ -38,8 +38,14 @@ export function scripts(files, graph) {
     getCanonicalFileName: (name) => name, useCaseSensitiveFileNames: () => true,
     getNewLine: () => '\n', writeFile: () => {},
   }
-  const program = ts.createProgram([...sources.keys()], options, host)
-  const checker = program.getTypeChecker()
+  let program, checker
+  try {
+    program = ts.createProgram([...sources.keys()], options, host)
+    checker = program.getTypeChecker()
+  } catch (e) {
+    if (e instanceof Fault) throw e
+    throw new Fault('LIMIT', 'Script graph is too deeply nested')
+  }
   const records = new Map()
   const k = ts.SyntaxKind
   const classLike = (n) => ts.isClassDeclaration(n) || ts.isClassExpression(n)

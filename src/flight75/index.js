@@ -270,7 +270,7 @@ export function createFlightRecorder({
     }
     if (typeof result?.text === 'string') row.response = digest(key, result.text)
     row.mac = digest(key, row)
-    const line = JSON.stringify(row) + '\n'
+    const line = canonical(row) + '\n'
     if (bytes + Buffer.byteLength(line) > 64 * 1024 * 1024) {
       dropped++
       return null

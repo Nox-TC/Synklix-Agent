@@ -106,3 +106,17 @@ test('a large source set retains the selected file and prices the emitted envelo
   assert.ok(r.fullTokens > 1024 * 1024)
   assert.deepEqual(r.spans.map((s) => s.path), ['src/199.js'])
 })
+
+test('a carriage return before a line separator keeps graph and view line counts aligned', () => {
+  const input = [
+    {
+      path: 'a.js',
+      text:
+        'const pad = 1;\n'.repeat(80) +
+        'export function a(){ return 1 }\r\u2028export function b(){ return 2 }\n',
+    },
+  ]
+  const g = buildCodeGraph(input)
+  const v = selectContext(input, g, { query: 'Find a', encoding: Buffer.byteLength })
+  assert.ok(v.mode === 'focused' || v.mode === 'full')
+})

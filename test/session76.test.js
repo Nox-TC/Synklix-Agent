@@ -150,3 +150,19 @@ test('Codex configuration is output only and live MCP calls emit private diagnos
   assert.equal(rows[0].op, 'select-source')
   assert.doesNotMatch(JSON.stringify(rows), /items.length|Where is total/)
 })
+
+test('guarded mode protects inline masked statements and keeps the completion kind', () => {
+  const select = createGuardedSelector()
+  const base = Array.from({ length: 120 }, (_, i) => 'export const item' + i + ' = ' + i).join('\n')
+  for (const marker of ['export const x = FILL_HERE', 'export const y = <|mask|>', 'export const z = <|mask']) {
+    const files = [{ path: 'items.js', text: base + '\n' + marker + '\n' }]
+    const graph = buildCodeGraph(files)
+    const full = select(files, graph, { query: 'What belongs here?' })
+    assert.equal(full.protected, true)
+    assert.equal(full.kind, 'completion')
+    assert.equal(full.text, fullContext(files))
+    const blocked = select(files, graph, { query: 'What belongs here?', maxTokens: 120 })
+    assert.equal(blocked.status, 'escalate')
+    assert.equal(blocked.tokens, 0)
+  }
+})

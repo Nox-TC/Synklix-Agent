@@ -81,7 +81,11 @@ def walk(root, replacements, skip, destination=None):
                 if not excluded(entry.name, skip):
                     names.append(entry.name)
         for name in sorted(names):
-            name.encode('utf-8')
+            try:
+                name.encode('utf-8')
+            except UnicodeEncodeError:
+                # Non-UTF-8 names cannot be represented in the JSON protocol.
+                continue
             path = prefix + '/' + name if prefix else name
             info = os.stat(name, dir_fd=fd, follow_symlinks=False)
             if info.st_dev != owner_device:

@@ -64,11 +64,29 @@ export function planTransfer(
 export function lineMap(files) {
   const data = new Map()
   for (const { text, path } of files) {
-    const starts = lineStarts(text.replace(/[\u2028\u2029]/g, '\n'))
+    const starts = lineStarts(text)
     if (!starts.length) starts.push(0)
     data.set(path, { starts, text })
   }
   return data
+}
+// Merge overlaps without changing the order the caller used for its text.
+export function mergeOrderedSpans(spans) {
+  const byPath = new Map()
+  for (const span of spans) {
+    if (!byPath.has(span.path)) byPath.set(span.path, [])
+    byPath.get(span.path).push(span)
+  }
+  const result = []
+  for (const list of byPath.values()) {
+    for (const span of list.slice().sort((a, b) => a.start - b.start || a.end - b.end)) {
+      const prev = result.at(-1)
+      if (prev && prev.path === span.path && span.start <= prev.end + 1)
+        prev.end = Math.max(prev.end, span.end)
+      else result.push({ ...span })
+    }
+  }
+  return result
 }
 export function mergeSpans(spans) {
   const result = []

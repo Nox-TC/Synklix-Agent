@@ -273,16 +273,16 @@ export function createContextCompiler({
       (s) =>
         (!path || s.path === path) && (!name || s.id === name || s.name === name || s.qualifiedName === name),
     )
-    const symbols = matches.slice(0, limit)
+    const symbols = structuredClone(matches.slice(0, limit))
     const ids = new Set(symbols.map((x) => x.id))
     const links = graph.edges.filter((e) => ids.has(e.from) || ids.has(e.to))
     return {
       revision,
       symbols,
-      edges: links.slice(0, limit),
+      edges: structuredClone(links.slice(0, limit)),
       matched: matches.length,
       connections: links.length,
-      diagnostics: graph.diagnostics.slice(0, limit),
+      diagnostics: structuredClone(graph.diagnostics.slice(0, limit)),
     }
   }
   function stats() {
