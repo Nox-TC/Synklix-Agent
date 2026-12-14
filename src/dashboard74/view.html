@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-@@HASH@@'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Synklix · Cost dashboard</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5fa;color:#172541;font:16px/1.5 -apple-system,BlinkMacSystemFont,Arial,sans-serif;font-variant-numeric:tabular-nums}main{max-width:1180px;margin:auto;padding:28px 20px}
+header{display:flex;align-items:center;justify-content:space-between;font-size:21px;font-weight:720;margin:0 6px 21px}header b{color:#4050d2}small,header span,.eyebrow{font-size:12px;letter-spacing:1.2px;text-transform:uppercase;font-weight:700;color:#5e7089}
+article,section{padding:clamp(16px,3vw,32px);background:white;border-radius:20px;margin-bottom:18px}h1{font-size:clamp(28px,5vw,41px);line-height:1.12;letter-spacing:-.04em;margin:4px 0 10px}p{color:#53657e;margin:10px 0}h2{font-size:23px;margin:0 0 10px;letter-spacing:-.02em}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:22px 0 0}.metrics div{background:#f2f5fc;padding:17px;border-radius:14px;color:#425675;font-size:14px}.metrics b{display:block;color:#4050d2;font-size:clamp(21px,3vw,30px);line-height:1.3}
+nav{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:18px 0}nav label{font-size:13px;font-weight:600;flex:1;min-width:145px}select,button{display:block;width:100%;margin-top:5px;border-radius:9px;padding:10px;border:1px solid #d5deed;background:white;color:#243853;font:15px system-ui}button{background:#4050cf;color:white;cursor:pointer;width:auto;font-weight:600}
+.scroll{overflow:auto}table{width:100%;white-space:nowrap;border-collapse:collapse;font-size:15px}th,td{text-align:right;border-bottom:1px solid #e3eaf2;padding:11px 9px}th{font-size:13px;color:#526682;background:#eff3fa}td:first-child,th:first-child{text-align:left}td:first-child{font-weight:600}.us{background:#eef1ff;color:#3344c3}.good{color:#08765b}.bad{color:#ae3e24}.rail{width:86px;background:#dfe6f3;display:inline-block;height:8px;border-radius:6px;vertical-align:middle;margin-right:8px;text-align:left}.rail i{display:block;height:100%;border-radius:6px;background:#738aaf}.us i{background:#4558dc}
+.note{padding:14px 18px;background:#edf2fe;color:#314780;border-radius:10px;margin-top:22px}
+.detail{max-height:420px;overflow:auto} .detail thead{position:sticky;top:0}
+@media(max-width:750px){main{padding:14px 8px}header span{font-size:10px}.metrics{grid-template-columns:repeat(2,1fr);gap:6px}.metrics div{padding:10px 14px}.metrics b{font-size:20px}nav{gap:7px}nav label{min-width:44%}.rail{width:54px}.detail tr td:first-child{position:sticky;left:0;background:#fff}td,th{padding:10px 8px}}
+</style></head>
+<body><main><header><b id="brand"></b><span>Cost dashboard · V2</span></header>
+<article><h1>Cost per correct task</h1><p id="subtitle"></p>
+<div class="metrics" id="metrics"></div></article>
+<nav>
+<label>Task group<select id="family"><option value="">All retrieval tasks</option></select></label>
+<label>Language<select id="language"><option value="">All languages</option></select></label>
+<label>Input price<select id="price"><option value="nominal">Uniform</option><option value="nanoUSD">Cache-adjusted</option></select></label>
+<label>Sort by<select id="order"><option value="unit">Cost per correct</option><option value="quality">Accuracy</option><option value="tokens">Total tokens</option><option value="ms">Median time</option><option value="extra">Extra reads</option></select></label>
+<button id="export">Export CSV</button></nav>
+<section><h2 id="scope"></h2><p id="denominator"></p>
+<div class="scroll"><table><thead><tr><th>Method</th><th>Correct</th><th>Total tokens</th><th>Extra reads</th><th>Median</th><th>USD / 1k correct</th><th>vs baseline</th></tr></thead><tbody id="ranking"></tbody></table></div>
+<p class="note" id="pricing"></p><p>Time includes retrieval and provider calls. Initial setup is separate. Cost includes failed attempts. A smaller bill may come with fewer solved tasks.</p></section>
+<section><h2>Breakdown</h2><div class="scroll"><table><thead><tr><th>Method</th><th>Calls</th><th>Input</th><th>Cached input</th><th>Output</th><th>Setup, ms</th><th>Retrieval, ms</th><th>USD total</th></tr></thead><tbody id="timing"></tbody></table></div></section>
+<section id="ablation"><h2>One component removed</h2><p>All retrieval tasks. Identical source views reuse a recorded result. Unresolved tasks count as failures. Changed views are measured against the complete optimizer.</p><div class="scroll"><table><thead><tr><th>Removed</th><th>Changed views</th><th>Correct</th><th>Tokens</th><th>Extra reads</th><th>Unresolved</th></tr></thead><tbody id="cuts"></tbody></table></div></section>
+<section><h2>Task ledger</h2><p>Each cell shows exact match or passing tests and total tokens. A plus sign marks a full reread.</p><div class="detail"><table><thead id="heads"></thead><tbody id="ledger"></tbody></table></div></section>
+</main><script type="application/json" id="data">@@DATA@@</script><script>@@SCRIPT@@</script></body></html>

@@ -1,0 +1,16 @@
+node_modules/
+rust74/target/
+*.node
+*.log
+*.tgz
+*.tmp
+.env
+.env.*
+.DS_Store
+__pycache__/
+*.pyc
+.synklix/
+*.synklix
+.session-key
+*.jsonl
+coverage/

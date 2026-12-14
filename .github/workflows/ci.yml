@@ -1,0 +1,35 @@
+name: Agent checks
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15]
+        node: [22, 24]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: ${{ matrix.node }}
+      - run: npm ci --ignore-scripts
+      - run: npm run check
+      - run: npm run build:index
+      - run: npm run test:index
+      - run: npm run demo
+      - run: npm run bench
+      - run: npm test
+      - name: Check standalone installation
+        shell: bash
+        run: |
+          npm pack --ignore-scripts --pack-destination "$RUNNER_TEMP"
+          cd "$(mktemp -d)"
+          npm init -y >/dev/null
+          npm install --ignore-scripts "$RUNNER_TEMP"/synklix-agent-*.tgz
+          node_modules/.bin/synklix-agent --version

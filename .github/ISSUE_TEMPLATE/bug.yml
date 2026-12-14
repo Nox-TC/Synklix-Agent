@@ -1,0 +1,25 @@
+name: Reproducible bug
+description: Report a non-sensitive problem with an original example.
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: "Use the security policy for sensitive reports. Use a minimal original fixture here."
+  - type: input
+    id: environment
+    attributes:
+      label: Synklix version, OS, Node and Python versions
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Minimal steps or commands
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected and actual results
+    validations:
+      required: true

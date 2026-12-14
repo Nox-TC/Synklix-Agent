@@ -1,0 +1,7 @@
+{
+  "models/model75/weights.json": "83c37c597939d9c430803e10584fd6a5cb78ce710af7223c1df9601d283785b3",
+  "models/model76/weights.json": "6b82ef8bab555de0de5c6cf842a010f806c55f27228a1b9240c2fc9b6c022c34",
+  "models/optimizer74/weights.json": "9e50a533e1a6399f5f420d60b50bc4f877fd30e49e1c3f95c13b347d9239fe3a",
+  "models/ranker73/weights.json": "bfd1c554aabf43c7660e65d57515934f7381d2fbb80a30f9febed659cd2bfa59",
+  "models/synthesis/weights.json": "d17318485f12822ded79d8f30745b426620bd635ee761be6380e004bcebf3630"
+}

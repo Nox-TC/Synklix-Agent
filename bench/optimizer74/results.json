@@ -1,0 +1,31 @@
+{
+  "tasks": 40,
+  "trials": 880,
+  "validationTasks": [
+    "silhouette-denom",
+    "dep-03",
+    "dep-08",
+    "segment-projection",
+    "dep-04",
+    "dep-10",
+    "middleware-stack",
+    "numeric-offset"
+  ],
+  "validationRows": 176,
+  "reread": {
+    "observed": 315,
+    "brier": 0.151298,
+    "constant": 0.226667
+  },
+  "error": {
+    "observed": 24,
+    "brier": 0.083741,
+    "constant": 0.083212
+  },
+  "insufficient": {
+    "observed": 339,
+    "brier": 0.152565,
+    "constant": 0.248743
+  },
+  "sha256": "9e50a533e1a6399f5f420d60b50bc4f877fd30e49e1c3f95c13b347d9239fe3a"
+}

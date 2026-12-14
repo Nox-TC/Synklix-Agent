@@ -1,0 +1,62 @@
+{
+  "name": "synklix-agent",
+  "private": true,
+  "license": "MIT",
+  "version": "7.6.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22.16"
+  },
+  "exports": "./src/agentkit/index.js",
+  "bin": {
+    "synklix-gateway": "./gateway.js",
+    "synklix-flight": "./flight.js",
+    "synklix-agent": "./agent.js",
+    "synklix-report": "./bench/dashboard72/render.js"
+  },
+  "dependencies": {
+    "js-tiktoken": "1.0.21",
+    "typescript": "5.9.3"
+  },
+  "description": "Local code context for AI agents. Share a source index, track delivered lines and inspect token usage over MCP or Node.js.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Nox-TC/Synklix-Agent.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Nox-TC/Synklix-Agent/issues"
+  },
+  "homepage": "https://github.com/Nox-TC/Synklix-Agent#readme",
+  "files": [
+    "agent.js",
+    "flight.js",
+    "gateway.js",
+    "src",
+    "docs",
+    "models",
+    "bench/dashboard72/render.js",
+    "rust74/src",
+    "rust74/Cargo.toml",
+    "rust74/Cargo.lock",
+    "THIRD_PARTY.md",
+    "!**/__pycache__/**",
+    "!**/*.pyc",
+    "ROADMAP.md",
+    "CONTRIBUTING.md",
+    "CHANGELOG.md",
+    "SECURITY.md",
+    "examples",
+    "benchmarks",
+    "bench/optimizer74/results.json",
+    "scripts/check.js",
+    "test"
+  ],
+  "scripts": {
+    "demo": "node examples/demo.js",
+    "test": "node --test test/*.test.js",
+    "check": "node scripts/check.js",
+    "bench": "node benchmarks/recount.js",
+    "build:index": "cargo build --release --locked --offline --manifest-path rust74/Cargo.toml",
+    "test:index": "cargo test --locked --offline --manifest-path rust74/Cargo.toml"
+  }
+}

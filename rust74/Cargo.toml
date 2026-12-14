@@ -1,0 +1,6 @@
+[package]
+name = "synklix-index74"
+version = "7.4.0"
+edition = "2021"
+publish = false
+license = "MIT"

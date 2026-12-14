@@ -1,0 +1,37 @@
+name: Field report
+description: Help us measure a real workflow without sharing private code.
+title: "[Field report] "
+body:
+  - type: markdown
+    attributes:
+      value: "Only post details you can share publicly. Exclude credentials, private paths, raw source and original journals."
+  - type: dropdown
+    id: workflow
+    attributes:
+      label: What did you try?
+      options:
+        - Declaration lookup
+        - Cross-file navigation
+        - Repeated reads
+        - Multiple agents
+        - Another workflow
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Agent version, OS, Node version and client
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: What happened?
+      description: Describe the task, what worked and any evidence you had to request again.
+    validations:
+      required: true
+  - type: textarea
+    id: measurement
+    attributes:
+      label: Optional paired results
+      description: Use the same task and model on both runs. Include success, calls, tokens, retries and time. Mark local estimates separately.

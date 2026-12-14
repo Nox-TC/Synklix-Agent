@@ -1,0 +1,3 @@
+* text=auto eol=lf
+models/*/weights.json linguist-generated=true
+benchmarks/measurements.json linguist-generated=true

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en" data-live="@@LIVE@@">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-@@HASH@@'; style-src 'unsafe-inline'; connect-src @@CONNECT@@; base-uri 'none'; form-action 'none'">
+<title>Synklix · Activity monitor</title>
+<style>@@STYLE@@</style>
+</head>
+<body>
+<header><div class="wrap flex">
+<strong class="brand"><svg width="29" height="29" viewBox="0 0 32 32" aria-hidden="true"><path fill="#4858db" d="M2 8 16 1l14 7-14 7zM2 12l14 7 14-7v6l-14 7-14-7zM2 22l10 5v5L2 27z"/></svg>Synklix</strong>
+<span class="crumb">Activity monitor</span>
+<span id="state" role="status">Snapshot</span>
+<a id="export" href="snapshot.html" download hidden><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1v9M4 6l4 4 4-4M2 10v4h12v-4" stroke="currentColor" stroke-width="1.6" fill="none"/></svg>Save HTML</a>
+</div></header>
+<main class="wrap">
+<div class="intro flex">
+<div><h1>Agent activity</h1><p id="updated"></p></div>
+<nav class="flex" aria-label="Telemetry filters">
+<label>Origin<select id="origin"><option value="">All origins</option></select></label>
+<label>Session<select id="session"><option value="">All sessions</option></select></label>
+</nav>
+</div>
+<p id="alert" role="alert" hidden></p>
+<section class="stats" id="stats" aria-label="Summary"></section>
+<div class="charts">
+<section class="trend">
+<div class="flex"><h2>Context tokens</h2>
+<div class="legend"><i></i>Before<i></i>After</div></div>
+<div id="plot"></div>
+<p id="compared"></p>
+</section>
+<section class="results">
+<h2>Outcomes</h2><div id="mix"></div>
+</section>
+</div>
+<section class="stats" id="usage" aria-label="Recorded usage"></section>
+<section class="ledger">
+<div class="flex heading"><h2>Event log</h2>
+<input type="search" aria-label="Search events" id="search" placeholder="Find an operation or ID">
+<select id="status" aria-label="Filter event log by status"><option value="">All statuses</option>
+<option>completed</option><option>escalate</option><option>rejected</option><option>failed</option></select>
+</div>
+<div id="events"></div>
+<div class="flex paging"><span id="range"></span><button id="prev">Previous</button><button id="next">Next</button></div>
+</section>
+<footer>View reduction compares source sizes only. It does not measure provider savings. Times are UTC. A dash means no measurement. Usage totals include only recorded values. Cached tokens are part of input. Completion does not establish correctness.</footer>
+</main>
+<noscript>Enable JavaScript to display local telemetry.</noscript>
+<script type="application/json" id="data">@@ROWS@@</script>
+<script>@@SCRIPT@@</script>
+</body>
+</html>

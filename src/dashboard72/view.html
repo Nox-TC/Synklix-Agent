@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-@@HASH@@'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Synklix · Cost report</title>
+<style>@@CSS@@</style>
+</head>
+<body>
+<header><div class="wrap">
+  <strong><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><path fill="#4353dc" d="M2 8 16 1l14 7-14 7zM2 12l14 7 14-7v6l-14 7-14-7zM2 22l10 5v5L2 27z"/></svg>Synklix</strong>
+  <span>Benchmark lab</span>
+  <button id="export"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1v9M4 6l4 4 4-4M2 10v4h12v-4" stroke="currentColor" stroke-width="1.6" fill="none"/></svg>Export JSON</button>
+</div></header>
+<main class="wrap">
+  <h1 id="title"></h1><p id="subtitle"></p>
+  <nav aria-label="Report filters">
+    <div id="modes" role="group" aria-label="Measurement mode"></div>
+    <div class="selectors">
+      <label>Suite<select id="suite"></select></label>
+      <label>Agent<select id="agent"></select></label>
+    </div>
+  </nav>
+  <div id="summary" aria-live="polite">
+    <section id="hero"></section>
+    <div class="columns">
+      <section id="metrics"></section>
+      <section id="outcomes"></section>
+    </div>
+  </div>
+  <section id="cohorts" hidden></section>
+  <section id="ledger">
+    <div class="between"><h2>Task ledger</h2><input id="search" type="search" placeholder="Find task or note" aria-label="Find task or note"></div>
+    <div class="scroll"><table>
+      <thead><tr><th>Task / run</th><th>Result</th><th>USD</th><th>Calls</th><th>Tools</th><th>Input</th><th>Cached</th><th>Output</th><th>Time, ms</th></tr></thead>
+      <tbody id="tasks"></tbody>
+    </table></div>
+    <div class="between paging"><span id="count"></span><button id="prev">Previous</button><button id="next">Next</button></div>
+  </section>
+  <footer>
+    <p>Each pair shares a mode, suite, task and agent. Unpaired runs appear only in the ledger and JSON export. Cost per correct task divides all charges, including failed attempts, by the number correct.</p>
+    <p>Cached tokens are included in input. Time is summed over runs. A dash means unavailable. Missing measurements remain unknown. Results describe the selected tasks only.</p>
+  </footer>
+</main>
+<noscript>Enable JavaScript to view this offline report.</noscript>
+<script id="data" type="application/json">@@DATA@@</script>
+<script>@@JS@@</script>
+</body></html>
