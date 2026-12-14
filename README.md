@@ -1,14 +1,25 @@
 # Synklix Agent
 
-**Give coding agents the source lines they need, and keep track of what each one has already read.**
+**Spend fewer tokens on code your agent has already read.**
 
-Synklix Agent is an MIT-licensed local context engine for coding assistants. Run it as a Node.js library, a JSON-lines process or an MCP server. It builds a repository index, selects source ranges for a question and can share the index across agents. Each agent has its own record of acknowledged lines.
+Synklix Agent finds relevant lines in a local JavaScript, TypeScript or Python repository. When an agent asks for more context, Synklix can send just the missing lines. Use it as an MCP server for coding assistants or as a Node.js library.
 
-[Quickstart](#try-it-in-a-minute) · [MCP and Codex](docs/usage.md) · [Measurements](benchmarks/README.md) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
+[Try the live demo](https://huggingface.co/spaces/JacksJucks/Synklix-Context-Lab) · [Connect to Codex](docs/usage.md) · [Download 7.6.0](https://github.com/Nox-TC/Synklix-Agent/releases/tag/v7.6.0) · [View the data](https://huggingface.co/datasets/JacksJucks/Synklix-Context-Bench)
+
+## When is it useful?
+
+Imagine your agent has already read lines 40–80 of a file and now needs lines 60–100. Once it acknowledges the first read, Synklix returns **only lines 81–100**. A second agent still gets every line it needs. Both agents can reuse the same local index.
+
+| Your task | What Synklix does |
+| --- | --- |
+| Find a function or trace an import | Returns source excerpts with file paths and line numbers. |
+| Read more of a file | Omits previously acknowledged lines while the source stays current. |
+| Run a reviewer alongside an implementation agent | Shares retrieval work and tracks each agent’s reads separately. |
+| Investigate token waste | Flags duplicate responses, large messages and repeated reads in an opt-in local journal. |
 
 ## Try it in a minute
 
-Use macOS or Linux with Node.js 22.16+ (Node 24 recommended), npm and Python 3.10+. Rust is optional. No provider account, network service or GPU is needed after dependency installation.
+Use macOS or Linux, Node.js 22.16+ (24 recommended), npm and Python 3.10+. No API key or GPU is needed.
 
 ```sh
 git clone https://github.com/Nox-TC/Synklix-Agent.git
@@ -17,47 +28,63 @@ npm ci --ignore-scripts
 npm run demo
 ```
 
-The demo creates a temporary JavaScript file. One agent reads a function and acknowledges it. Repeating the range sends zero additional source tokens. A second agent gets the full text, even when it hits the shared cache. JSON framing still costs tokens.
+The [demo](examples/demo.js) creates a temporary file and asks two agents to read it. Look for this output.
 
-Ask a question about this checkout from its root.
-
-```sh
-node agent.js --root="$PWD/src/session76" --index="$(mktemp -d)" --adaptive \
-  --ask="Where is createCodingTeam defined?"
+```text
+{ initial: 21, delta: 0, secondClient: 21, cached: true }
 ```
 
-The JSON reply includes a source excerpt, path, line numbers and a local token count. Inspect the result before relying on it. Run `node agent.js --help` for CLI options.
+The first agent receives 21 source tokens and zero additional source tokens on a repeat read. The second agent receives all 21 from the shared cache. Message framing still costs tokens.
 
-## What changes in a real workflow?
+### Ask a question about this repository
 
-Suppose a reviewer and an implementation agent both need the same declaration. Synklix can compute the selection once. The reviewer still receives the declaration even if the implementation agent already has it. A later request can include just the missing neighboring lines. After an edit, the old evidence is checked against the new snapshot.
+```sh
+node agent.js --root="$PWD/src/session76" --index="$(mktemp -d)" \
+  --adaptive --ask="Where is createCodingTeam defined?"
+```
 
-- **Known location** · Read an exact range without waiting for a full code graph.
-- **Code search** · Follow symbols and imports in JavaScript, TypeScript and Python.
-- **Session diagnostics** · Inspect repeated requests, large responses and failed selections. Disk logging and the loopback monitor are opt-in.
-- **Checked changes** · A trusted application can verify proposed edits in a staged copy before applying them. The MCP client cannot invoke that host API.
+The JSON response points to [the declaration in index.js](src/session76/index.js#L10). Compare `tokens` with `fullTokens` to see the size of the selected excerpt and the full source. These are local estimates.
 
-## What we measured
+### Connect a coding assistant
 
-The first adaptive selector lost 30 exact answers on 500 questions. We changed it to retain full source for recognized edits and missing code. We then evaluated the guarded version on 200 fresh questions from 22 other public repositories.
+```sh
+node agent.js --root="$PWD/src/session76" --index="$(mktemp -d)" --config=codex
+```
 
-| Method | Exact answers | Input + output tokens | Full rereads |
+This prints a configuration snippet without changing your settings. Choose a source directory you trust before connecting a client. For a live stdio server replace `--config=codex` with `--mcp`. See the [usage guide](docs/usage.md) for request examples and the acknowledgment protocol.
+
+## How much does it save?
+
+In an internal test on **200 questions from 22 public repositories**, the guarded selector used **51.4% fewer tokens** than sending full source. The counts include input, output and follow-up reads.
+
+| Context sent to DeepSeek Flash | Exact answers | Total tokens | Full rereads |
 | --- | ---: | ---: | ---: |
 | Full source | 163/200 | 493,805 | 0 |
-| Synklix 7.4 | 154/200 | 220,853 | 1 |
+| Synklix 7.4 (default) | 154/200 | 220,853 | 1 |
 | Synklix 7.5 | 148/200 | 166,244 | 5 |
-| Synklix 7.6 guarded | 166/200 | 239,924 | 2 |
+| Synklix 7.6 (`--adaptive`) | 166/200 | 239,924 | 2 |
 
-In that follow-up the guarded selector used **51.4% fewer tokens than full source**. Its three-answer lead was inconclusive. It used 8.6% more tokens than 7.4 for twelve additional matches. The 7.4 optimizer remains the default. Use `--adaptive` to opt in.
+The three-answer lead over full source was inconclusive. Compared with 7.4, the guarded selector used 8.6% more tokens for 12 additional matches.
 
-These internal measurements use DeepSeek Flash and templated questions. They do not establish savings for Codex, complete development projects or autonomous bug repair. Run `npm run bench` to recount the [published measurements](benchmarks/README.md) offline.
+**Why keep full source for some tasks?** Our first adaptive policy lost 30 exact answers on a separate 500-question study. Most of the loss came from completing missing code. The revised policy keeps full input for recognized edits and missing statements, or reports that it cannot fit the budget.
 
-## Help us test a real use case
+These tests measure code retrieval. They do not predict savings on full development projects or Codex bills. Run `npm run bench` to recount [all 700 tasks](benchmarks/README.md) offline.
 
-Try a lookup in a repository you are allowed to inspect. Did the answer include the right declaration? Was the next read useful? [Share a small, sanitized example](https://github.com/Nox-TC/Synklix-Agent/issues/new/choose). Keep private code, journal files and provider credentials out of issues.
+## Agent, model or dataset?
 
-The first standalone release is 7.6.0. It follows the version numbering of the original Synklix development project. This repository contains the agent runtime and its five compact model files. The npm registry is not used for distribution.
+- **[Synklix Agent](docs/usage.md)** selects and delivers code. It includes the local model weights.
+- **[Synklix Context V4](https://huggingface.co/JacksJucks/Synklix-Context-V4)** estimates whether a proposed snippet might lead to another read or a wrong answer. Use it to build your own selector.
+- **[Synklix Context Bench](https://huggingface.co/datasets/JacksJucks/Synklix-Context-Bench)** contains 2,800 anonymized trial records. Compare methods without sharing source code.
+- **[Synklix Context Lab](https://huggingface.co/spaces/JacksJucks/Synklix-Context-Lab)** lets you filter the results and try the model in your browser.
 
-## License
+## Privacy and limits
 
-[MIT](LICENSE) © 2026 Nox-TC. See [third-party notices and model provenance](THIRD_PARTY.md).
+Indexing runs locally. Your assistant decides which excerpts it sends to an external model. Clients sharing an index must be authorized for the same source root. A focus path is a relevance hint. The selector accepts up to 1,024 files and 2 MiB of text. Narrow the root for larger repositories.
+
+[Shared workspace](docs/workspace76.md) · [Session diagnostics](docs/diagnostics76.md) · [Security policy](SECURITY.md)
+
+## Help improve retrieval
+
+Did the agent miss an important line or ask for too much code? [Tell us what happened](https://github.com/Nox-TC/Synklix-Agent/issues/1). A short, sanitized example is enough. Keep private code and raw journals out of reports.
+
+[Contributing](CONTRIBUTING.md) · [Roadmap](ROADMAP.md) · [MIT license](LICENSE) © 2026 Nox-TC · [Third-party notices](THIRD_PARTY.md)
