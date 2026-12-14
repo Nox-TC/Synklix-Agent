@@ -1,25 +1,50 @@
 # Synklix Agent
 
-**Spend fewer tokens on code your agent has already read.**
+**Cut token costs and get your coding agent to the right lines faster.**
 
-Synklix Agent finds relevant lines in a local JavaScript, TypeScript or Python repository. When an agent asks for more context, Synklix can send just the missing lines. Use it as an MCP server for coding assistants or as a Node.js library.
+Synklix finds the code your agent needs, caches the result locally and skips lines the agent already has. Use it with Codex or another MCP client, or build it into a Node.js agent.
 
-[Try the live demo](https://huggingface.co/spaces/JacksJucks/Synklix-Context-Lab) · [Connect to Codex](docs/usage.md) · [Download 7.6.0](https://github.com/Nox-TC/Synklix-Agent/releases/tag/v7.6.0) · [View the data](https://huggingface.co/datasets/JacksJucks/Synklix-Context-Bench)
+[**See your potential savings →**](https://huggingface.co/spaces/JacksJucks/Synklix-Context-Lab) · [**Install from npm**](https://www.npmjs.com/package/synklix-agent) · [Connect to Codex](docs/usage.md) · [Download 7.6.0](https://github.com/Nox-TC/Synklix-Agent/releases/tag/v7.6.0)
 
-## When is it useful?
-
-Imagine your agent has already read lines 40–80 of a file and now needs lines 60–100. Once it acknowledges the first read, Synklix returns **only lines 81–100**. A second agent still gets every line it needs. Both agents can reuse the same local index.
-
-| Your task | What Synklix does |
+| What improved | What we measured |
 | --- | --- |
-| Find a function or trace an import | Returns source excerpts with file paths and line numbers. |
-| Read more of a file | Omits previously acknowledged lines while the source stays current. |
-| Run a reviewer alongside an implementation agent | Shares retrieval work and tracks each agent’s reads separately. |
-| Investigate token waste | Flags duplicate responses, large messages and repeated reads in an opt-in local journal. |
+| **51.6% lower token cost per correct answer** | $0.461 → $0.223 per 1,000 correct answers at fixed prices. |
+| **51.4% fewer tokens** | 493,805 → 239,924 input and output tokens, including retries. |
+| **451 ms → 53 ms to read a known range** | Median time to the first local read in a separate 33-module test, with graph parsing deferred. |
+
+The cost figures compare guarded 7.6 with full source on [200 retrieval questions](benchmarks/README.md) using DeepSeek Flash. The [speed test](docs/workspace76.md#exact-source-reads-and-lazy-graph-construction) compares local reads with the eager 7.5 index. Work that needed the full graph took 467 ms with deferred parsing. Your savings depend on the workload and model.
+
+## Why pay twice for the same lines?
+
+An agent reads lines 40–80, then asks for 60–100. After it acknowledges the first read, Synklix sends **only lines 81–100**. That is 20 new lines instead of resending 41.
+
+- **Spend less on repeated context.** Return the relevant function or import chain and expand it on demand.
+- **Start reading sooner.** Fetch a known range before building the full code graph.
+- **Reuse work across agents.** A reviewer can reuse the same local index and cached selection. Each agent tracks its own reads.
+- **Find wasted tokens.** Optional local diagnostics flag duplicate responses, large messages and repeated reads.
+
+Supports JavaScript, TypeScript and Python. Source selection runs locally without a GPU or a paid model call.
+
+## Install from npm
+
+Use macOS or Linux, Node.js 22.16+ (24 recommended), npm and Python 3.10+. No API key or GPU is needed.
+
+```sh
+npm install synklix-agent
+npx synklix-agent --version
+```
+
+Ask a question inside a trusted project. Replace the example symbol with a function from your code.
+
+```sh
+npx synklix-agent --here --adaptive --ask="Where is calculateTotal defined?"
+```
+
+For a local MCP server run `npx synklix-agent --here --mcp`. Read the [MCP guide](docs/usage.md) before granting a client access to your code.
 
 ## Try it in a minute
 
-Use macOS or Linux, Node.js 22.16+ (24 recommended), npm and Python 3.10+. No API key or GPU is needed.
+Want a working example without sharing your own code? Run the two-agent demo from source.
 
 ```sh
 git clone https://github.com/Nox-TC/Synklix-Agent.git

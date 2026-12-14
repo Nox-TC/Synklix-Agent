@@ -24,4 +24,4 @@ For Rust parity checks run `npm run build:index` and `npm run test:index` before
 4. For optimization work, compare identical inputs. Report correct answers, retries, total tokens and time. Separate measured provider usage from local estimates.
 5. Keep real customer code, local paths, private journals, API keys and downloaded repositories out of commits. Never add a paid call or send a user's source to an external service by default.
 
-Submit only contributions you have the right to license under the [MIT license](LICENSE). Explain the origin and license of any new third-party material. Maintainers review changes before merge. Publication to npm is disabled.
+Submit only contributions you have the right to license under the [MIT license](LICENSE). Explain the origin and license of any new third-party material. Maintainers review changes before merge. Only maintainers publish releases to npm.

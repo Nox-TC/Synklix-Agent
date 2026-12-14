@@ -9,4 +9,4 @@
 - Verify edits in a staged copy with host-supplied checks.
 - Recount two historical retrieval studies offline with `npm run bench`.
 
-Use the [quickstart](README.md) to try the agent. Repository operations require a POSIX host and Python 3. Large roots may exceed selection limits. No npm registry release is planned for this build.
+Use the [quickstart](README.md) to try the agent. Repository operations require a POSIX host and Python 3. Large roots may exceed selection limits. The npm package is named `synklix-agent`.
